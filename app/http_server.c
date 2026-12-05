@@ -19,7 +19,6 @@ void http_server_start(void)
     const httpd_uri_t routes[] = {
         {.uri = "/", .method = HTTP_GET, .handler = root_handler},
         {.uri = "/relay/*", .method = HTTP_GET, .handler = relay_handler},
-        {.uri = "/ssid", .method = HTTP_GET, .handler = ssid_handler},
     };
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
         httpd_register_uri_handler(server, &routes[i]);

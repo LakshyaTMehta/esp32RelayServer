@@ -8,11 +8,10 @@ esp32CameraServer: `main/` + `components/` are shared, `app/` is the relay logic
 | Request | Does |
 |---|---|
 | `GET /relay/<1-4>` | Toggle a relay, returns `Relay N state: ON/OFF` |
-| `GET /ssid?value=<ssid>&password=<pw>` | Save new WiFi credentials and reconnect (omit `password` to keep it; empty `value` = back to default network) |
 | `GET /version`, `POST /update` | Firmware info / OTA (used by `scripts/deploy.sh`) |
 
-If saved credentials don't connect within 60s it falls back to the default network from
-`sdkconfig.defaults.local` (`CONFIG_WIFI_SSID` / `CONFIG_WIFI_PASSWORD`).
+WiFi credentials live in untracked `sdkconfig.defaults.local`. To switch networks, edit them and
+redeploy over OTA (`scripts/deploy.sh <ip>`) while the board is still on the old network.
 
 Relay pins and ON level are in `boards/nodemcu_esp32s/board/include/board.h`.
 
