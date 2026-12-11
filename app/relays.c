@@ -37,3 +37,10 @@ bool relay_get(int num)
 {
     return states[num - 1];
 }
+
+void relay_set(int num, bool on)
+{
+    int i = num - 1;
+    states[i] = on;
+    apply(i);
+}

@@ -8,6 +8,7 @@ esp32CameraServer: `main/` + `components/` are shared, `app/` is the relay logic
 | Request | Does |
 |---|---|
 | `GET /relay/<1-4>` | Toggle a relay, returns `Relay N state: ON/OFF` |
+| `GET /relay/<1-4>/on`, `/off` | Switch a relay on or off explicitly (same reply) |
 | `GET /version`, `POST /update` | Firmware info / OTA (used by `scripts/deploy.sh`) |
 
 WiFi credentials live in untracked `sdkconfig.defaults.local`. To switch networks, edit them and

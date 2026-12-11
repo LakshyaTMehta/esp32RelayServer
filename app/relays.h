@@ -5,4 +5,5 @@
 void relays_init(void);
 int relays_count(void);
 bool relay_toggle(int num);  // returns the new state
+void relay_set(int num, bool on);
 bool relay_get(int num);
