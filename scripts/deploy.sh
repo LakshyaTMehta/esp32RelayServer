@@ -10,7 +10,10 @@ BUILD="$ROOT/build"
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31mFAIL:\033[0m %s\n' "$*" >&2; exit 1; }
-version() { curl -fsS --max-time 3 "http://$IP/version" 2>/dev/null; }
+# The device's API key (CONFIG_HTTP_API_KEY) comes from the build config; empty = none.
+api_key() { sed -n 's/^CONFIG_HTTP_API_KEY="\(.*\)"$/\1/p' "$BUILD/sdkconfig" 2>/dev/null; }
+auth() { local k; k="$(api_key)"; [[ -n "$k" ]] && printf '%s\n' -H "X-Api-Key: $k"; return 0; }
+version() { local -a h; mapfile -t h < <(auth); curl -fsS --max-time 3 "${h[@]}" "http://$IP/version" 2>/dev/null; }
 
 say "Checking $IP"
 before="$(version)" || fail "no response from http://$IP/version (offline, or firmware without OTA? flash once over USB: idf.py flash)"
@@ -30,7 +33,8 @@ BIN="$BUILD/$app.bin"
 expected="$(sha256sum "$BUILD/$app.elf" | cut -d" " -f1)"
 
 say "Uploading $app.bin ($(du -h "$BIN" | cut -f1)) to $IP"
-reply="$(curl -fS --progress-bar --max-time 300 -X POST \
+mapfile -t AUTH < <(auth)
+reply="$(curl -fS --progress-bar --max-time 300 -X POST "${AUTH[@]}" \
     -H 'Content-Type: application/octet-stream' \
     --data-binary @"$BIN" "http://$IP/update")" || fail "upload rejected or interrupted"
 echo "    device: $reply"
