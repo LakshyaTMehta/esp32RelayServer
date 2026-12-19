@@ -1,15 +1,11 @@
 #include "relays.h"
 #include "board.h"
 #include "relay_store.h"
-#include "driver/gpio.h"
+#include "relay_switcher.h"
 
-static const int pins[RELAY_COUNT] = RELAY_PINS;
+// The confirmed states: saved to flash, and where the contacts are or are about to be
+// (relay_switcher.c moves them a moment later, debounced).
 static bool states[RELAY_COUNT];
-
-static void apply(int i)
-{
-    gpio_set_level(pins[i], states[i] ? RELAY_ON_LEVEL : !RELAY_ON_LEVEL);
-}
 
 static uint8_t mask(void)
 {
@@ -24,11 +20,9 @@ void relays_init(void)
 {
     uint8_t saved = relay_store_load();
     for (int i = 0; i < RELAY_COUNT; i++) {
-        gpio_reset_pin(pins[i]);
-        gpio_set_direction(pins[i], GPIO_MODE_OUTPUT);
         states[i] = saved & (1 << i);
-        apply(i);
     }
+    relay_switcher_start(saved);
 }
 
 int relays_count(void)
@@ -48,9 +42,9 @@ void relay_set(int num, bool on)
         return;
     }
     states[i] = on;
-    // Save before switching: an inductive load can reset the board the instant the contact opens.
+    // Saved before anything moves: a reset from the switching load comes back in this state
     relay_store_save(mask());
-    apply(i);
+    relay_switcher_request(i, on);
 }
 
 bool relay_toggle(int num)

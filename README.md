@@ -15,8 +15,11 @@ esp32CameraServer: `main/` + `components/` are shared, `app/` is the relay logic
 WiFi credentials live in untracked `sdkconfig.defaults.local`. To switch networks, edit them and
 redeploy over OTA (`scripts/deploy.sh <ip>`) while the board is still on the old network.
 
-Relay states are saved to flash before each switch and restored on every boot (power cut,
-brownout, crash, OTA).
+A switch is confirmed before anything moves: the new state is saved to flash and the reply sent,
+and the contact moves 200 ms later (switching an inductive load, like a fan, can reset the board;
+it then comes back in the confirmed state). Each relay moves at most once a second: requests in
+between collapse and the last one wins. Saved states are restored on every boot (power cut,
+brownout, crash, OTA). `/status` and every reply give the confirmed state.
 
 Relay pins and ON level are in `boards/nodemcu_esp32s/board/include/board.h`.
 

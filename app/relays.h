@@ -1,7 +1,9 @@
 #pragma once
 #include <stdbool.h>
 
-// Relays are numbered 1..RELAY_COUNT. States survive every reset (saved in NVS).
+// Relays are numbered 1..RELAY_COUNT. A state set here is confirmed: saved in NVS (it
+// survives every reset) before the contact moves, which relay_switcher.c does a moment
+// later, debounced. relay_get() gives the confirmed state.
 void relays_init(void);
 int relays_count(void);
 bool relay_toggle(int num);  // returns the new state
